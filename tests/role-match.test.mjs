@@ -37,3 +37,8 @@ test('does not return evidence for empty or unrelated input', () => {
   assert.deepEqual(topicsFor('  \n  '), []);
   assert.deepEqual(topicsFor('Senior accountant responsible for payroll and tax filings.'), []);
 });
+
+test('recognizes SEO, answer engine and merchandising work', () => {
+  assert.deepEqual(topicsFor('AEO specialist, Ahrefs and Google Search Console'), ['content']);
+  assert.deepEqual(topicsFor('Keyword research for digital merchandising'), ['commerce', 'content']);
+});

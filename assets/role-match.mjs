@@ -6,7 +6,7 @@ const topics = {
   ],
   commerce: [
     'Shopify', 'WooCommerce', 'e-commerce', 'ecommerce', 'storefront', 'storefronts',
-    'product merchandising', 'visual merchandising', 'product listing', 'product listings', 'product media',
+    'digital merchandising', 'product merchandising', 'visual merchandising', 'product listing', 'product listings', 'product media',
     'product page', 'product pages', 'catalog', 'catalogue',
   ],
   ux: [
@@ -15,7 +15,7 @@ const topics = {
     'wireframing', 'prototyping', 'landing page', 'landing pages',
   ],
   content: [
-    'SEO', 'SEM', 'search engine optimization', 'content writing', 'content marketing',
+    'SEO', 'SEM', 'AEO', 'answer engine optimization', 'Ahrefs', 'Google Search Console', 'search intent', 'keyword research', 'buying guides', 'editorial QA', 'search engine optimization', 'content writing', 'content marketing',
     'content refresh', 'blog', 'metadata', 'alt text',
   ],
   production: [
