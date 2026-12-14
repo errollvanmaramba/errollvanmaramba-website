@@ -82,34 +82,9 @@ h1>span>span {display:block}
 .actions {gap:32px;margin-top:32px}
 .actions .button {min-width:154px}
 .resume .icon {width:18px;height:18px}
-/* Film is decorative. The last frame doubles as a still when playback is off. */
-.portrait {position:absolute;bottom:76px;right:calc((100% - 100vw)/2);width:53vw;height:calc(100% - 76px)}
-.portrait-media {position:absolute;inset:0;overflow:hidden;pointer-events:none;
-  mask-image:linear-gradient(90deg,transparent,#0001 10%,#0009 27%,#000e 40%,#000 48%)}
-.portrait-media :is(img,video) {position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:50% 0;filter:grayscale(1) contrast(1.04)}
-.portrait-media video {opacity:0}
-.portrait.show-film video {opacity:1}
-.portrait.show-film img {visibility:hidden}
-#film-toggle {position:absolute;z-index:2;display:grid;place-items:center;right:11%;bottom:5%;width:46px;height:46px;
-  background:#0b0b0bd9;color:#fff;border:1px solid #fff6;border-radius:50%;transition:background .25s}
-#film-toggle:hover {background:#333}
-#film-toggle .track {width:46px;height:46px;position:absolute;inset:-1px;transform:rotate(-90deg);stroke-dasharray:100;stroke-dashoffset:100;stroke:currentColor;stroke-width:1.5;fill:none}
-#film-toggle .action {width:19px;height:19px;display:none;fill:currentColor}
-#film-toggle[data-state=play] .film-play,#film-toggle[data-state=playing] .film-pause,#film-toggle[data-state=ended] .film-replay {display:block}
-@media(min-width:1921px){
-  .portrait {width:1018px;right:calc((100% - 1920px)/2)}
-  .portrait-media {mask-image:linear-gradient(90deg,transparent,#0001 10%,#0009 27%,#000 48%,#000 78%,transparent)}
-}
-@media(max-width:900px){
-  .portrait {height:calc(100% - 66px);bottom:66px}
-}
-@media(max-width:740px){
-  .portrait {position:relative;align-self:center;right:auto;bottom:auto;width:100vw;height:auto;aspect-ratio:1.06;margin-top:32px}
-  .portrait-media {mask-image:linear-gradient(0deg,transparent,#000 15%)}
-  .portrait-media :is(img,video) {object-position:right top}
-  #film-toggle {left:6%;right:auto;bottom:7%}
-}
-.portrait.starting img {visibility:hidden}
+.portrait {width:46%;height:95%;max-height:735px;position:absolute;right:1%;bottom:0;z-index:-1;display:flex;align-items:flex-start;justify-content:center;
+  mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(0deg,transparent 1%,#000 32%,#000 96%,transparent);mask-composite:intersect}
+.portrait img {width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:grayscale(1) contrast(1.05) brightness(.98)}
 .signal {position:absolute;z-index:-2;inset:0 calc((100% - 106vw) / 2);pointer-events:none;mask-image:linear-gradient(0deg,transparent 1%,#000 18%,#000 90%,transparent)}
 .signal img {width:100%;height:100%;opacity:.85;transform:translate3d(var(--shift,0),var(--lift,0),0);transition:transform .95s cubic-bezier(.21,.72,.21,1)}
 .hero-meta {position:absolute;inset:auto 0 0;min-height:76px;justify-content:space-between;gap:16px;border-top:1px solid #ffffff26}
@@ -257,6 +232,7 @@ footer .brand {filter:invert(1);width:62px}
   summary:hover .icon {stroke-width:2.2}
 }
 @media(max-width:1100px){
+  .portrait {width:50%;height:90%;right:-3%}
   :root{--gutter:5vw}
   .bar {height:78px}
   .stage {min-height:610px}
@@ -268,6 +244,7 @@ footer .brand {filter:invert(1);width:62px}
   .job summary{column-gap:15px}
 }
 @media(max-width:900px){
+  .portrait {height:84%;width:53%;right:-7%}
   .shell{width:calc(100% - 2*var(--gutter))}
   .brand {width:66px}
   .bar{height:72px}
@@ -296,6 +273,8 @@ footer .brand {filter:invert(1);width:62px}
   .form-actions .button{min-height:44px}
 }
 @media(max-width:740px){
+  .portrait {height:min(85vw,411px);width:min(92vw,450px);position:relative;right:auto;margin:18px auto 0;align-self:center;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(0deg,transparent,#000 27%,#000 96%,transparent)}
+  .portrait img {object-position:center 6%}
   :root {--gutter:6vw}
   html {scroll-padding-top:8px}
   .bar {height:68px;gap:14px}
@@ -561,12 +540,9 @@ html{scroll-padding-bottom:82px}
  #chat-panel {padding:16px}
 }
 @media print {
- .chat-widget, .scramble-paint {display:none!important}
+ .chat-widget {display:none!important}
 }
 
-::highlight(evm-reveal) {color:transparent;text-shadow:none}
-.scramble-relative {position:relative}
-.scramble-paint {position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;user-select:none;max-width:none;z-index:2}
 
 /* Keep the launcher clear of page actions, even on small screens. */
 .chat-widget.compact .chat-launch {padding:0;width:52px}
