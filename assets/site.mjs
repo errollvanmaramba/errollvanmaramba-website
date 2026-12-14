@@ -1,5 +1,6 @@
 import { matchRole } from './role-match.mjs?v=2';
 import { animate } from './motion-mini.mjs';
+import { setupScramble } from './scramble.mjs?v=3';
 
 const select = selector => document.querySelector(selector);
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -192,7 +193,7 @@ if ('IntersectionObserver' in window && !reduce.matches) {
 }
 document.addEventListener('toggle', event => {
   if (event.target instanceof HTMLDetailsElement && event.target.open) {
-    enter(event.target.querySelector('p,ul,form'), 'translateY(-4px)', 0, 0.2);
+    enter(event.target.querySelector('.job-copy,p,ul,form'), 'translateY(-4px)', 0, 0.2);
   }
 }, true);
 
@@ -402,3 +403,127 @@ contact.addEventListener('submit', async event => {
 contact.noValidate = true;
 select('#message-note').hidden = false;
 goToStep(1,false);
+
+
+// Each role remains a native disclosure, including without JavaScript.
+const jobs = [...document.querySelectorAll('.job')];
+const expandJobs = select('#expand-jobs');
+function labelJobs() {
+  const label = jobs.every(job => job.open) ? 'Collapse all' : 'Expand all';
+  if (expandJobs.textContent !== label) expandJobs.textContent = label;
+}
+expandJobs.hidden = false;
+expandJobs.addEventListener('click', () => {
+  const open = jobs.some(job => !job.open);
+  for (const job of jobs) job.open = open;
+  labelJobs();
+});
+jobs.forEach(job => job.addEventListener('toggle', labelJobs));
+
+// A public visitor can start a Google Chat request using the verified Gmail
+// address. Never embed a private conversation ID or a webhook in a static site.
+const widget = select('.chat-widget');
+const launcher = select('#chat-toggle');
+const panel = select('#chat-panel');
+const closeChat = select('#chat-close');
+const copyChat = select('#copy-chat');
+const chatNote = select('#chat-note');
+const address = select('.chat-address span');
+const chatOpen = select('#chat-open');
+launcher.removeAttribute('target');
+launcher.setAttribute('role', 'button');
+launcher.setAttribute('aria-haspopup','dialog');
+launcher.setAttribute('aria-controls',panel.id);
+launcher.setAttribute('aria-expanded','false');
+launcher.addEventListener('keydown', e => {
+  if (e.key === ' ') {
+    e.preventDefault();
+    launcher.click();
+  }
+});
+
+function toggleChat(open, returnFocus = false) {
+  panel.hidden = !open;
+  launcher.setAttribute('aria-expanded',String(open));
+  if (open) {
+    closeChat.focus({preventScroll:true});
+    enter(panel, 'translateY(9px) scale(.985)', 0, 0.24);
+  } else if (returnFocus) {
+    launcher.focus({preventScroll:true});
+  }
+}
+async function copyAddress() {
+  try {
+    await navigator.clipboard.writeText(address.textContent);
+    chatNote.textContent = 'Email copied. Paste it in New chat.';
+    return true;
+  } catch {
+    const selection = window.getSelection();
+    selection.selectAllChildren(address);
+    chatNote.textContent = 'Copy the selected email, then paste it in New chat.';
+    chatOpen.firstChild.textContent = 'Open Google Chat ';
+    return false;
+  }
+}
+launcher.addEventListener('click', e => {
+  e.preventDefault();
+  toggleChat(panel.hidden);
+});
+copyChat.addEventListener('click', copyAddress);
+chatOpen.addEventListener('click', e => {
+  if (chatOpen.textContent.trim() === 'Open Google Chat') return;
+  e.preventDefault();
+  copyAddress().then(copied => {
+    if (!copied) return;
+    // The link remains available if the browser blocks opening a new tab.
+    chatOpen.firstChild.textContent = 'Open Google Chat ';
+    window.open(chatOpen.href, '_blank', 'noopener,noreferrer');
+  });
+});
+closeChat.addEventListener('click', () => toggleChat(false,true));
+select('#chat-form').addEventListener('click', () => toggleChat(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !panel.hidden) toggleChat(false,true);
+});
+for (const type of ['focusin','pointerdown']) {
+  document.addEventListener(type, e => {
+    if (!panel.hidden && !widget.contains(e.target)) toggleChat(false);
+  });
+}
+// Collapse the label beside content. Lift the icon clear of nearby controls.
+const compactWidth = matchMedia('(min-width:1101px) and (max-width:1719px)');
+const nearEdge = [...document.querySelectorAll(
+  'main .socials a, main .line-link, #expand-jobs, .job, .breakdown details, .project, .filters button, .contact-actions, .form-actions, .metric, .quote, .contact-step, .evidence, .footer-inner a'
+)];
+function placeLauncher() {
+  if (!panel.hidden || launcher.matches(':active')) return;
+  const offset = innerWidth > 1100 ? 20 : 14;
+  const bottom = innerHeight - offset;
+  const top = bottom - 52;
+  let compact = false;
+  let lift = false;
+  for (const element of nearEdge) {
+    const rect = element.getBoundingClientRect();
+    if (!rect.height || rect.bottom < top - 7 || rect.top > bottom + 7 || rect.right < innerWidth - 205) continue;
+    compact = true;
+    if (rect.right < innerWidth - 68) continue;
+    // Long articles and open roles can scroll past, while actions must stay reachable.
+    const target = element.matches('details') ? element.querySelector('summary') :
+      element.matches('.project') ? element.querySelector('.project-caption') : element;
+    const control = target.getBoundingClientRect();
+    if (control.height < 116 && control.bottom > top - 4 && control.top < bottom + 4) lift = true;
+  }
+  widget.classList.toggle('compact', compact && compactWidth.matches);
+  widget.classList.toggle('clear-action',lift);
+}
+let pendingLayout = false;
+function updateLauncher() {
+  if (pendingLayout) return;
+  pendingLayout = true;
+  requestAnimationFrame(() => { pendingLayout = false; placeLauncher(); });
+}
+window.addEventListener('scroll',updateLauncher,{passive:true});
+window.addEventListener('resize',updateLauncher);
+if ('ResizeObserver' in window) new ResizeObserver(updateLauncher).observe(document.body);
+placeLauncher();
+setupScramble(reduce);
