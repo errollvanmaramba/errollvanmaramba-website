@@ -162,7 +162,7 @@ if (!location.hash) {
   document.querySelectorAll('[data-enter]').forEach((el, i) => {
     enter(el, el.closest('h1') ? 'translateY(65%)' : 'translateY(12px)', i * 0.052, 0.52);
   });
-  enter(select('.portrait'), 'scale(1.025)', 0, 0.7);
+  enter(select('.portrait-media'), 'none', 0, 0.6);
   enter(select('.signal'), 'translateY(16px)', 0.06, 0.85);
 }
 const stage = select('.stage');
@@ -493,7 +493,7 @@ for (const type of ['focusin','pointerdown']) {
 // Collapse the label beside content. Lift the icon clear of nearby controls.
 const compactWidth = matchMedia('(min-width:1101px) and (max-width:1719px)');
 const nearEdge = [...document.querySelectorAll(
-  'main .socials a, main .line-link, #expand-jobs, .job, .breakdown details, .project, .filters button, .contact-actions, .form-actions, .metric, .quote, .contact-step, .evidence, .footer-inner a'
+  '#film-toggle, main .socials a, main .line-link, #expand-jobs, .job, .breakdown details, .project, .filters button, .contact-actions, .form-actions, .metric, .quote, .contact-step, .evidence, .footer-inner a'
 )];
 function placeLauncher() {
   if (!panel.hidden || launcher.matches(':active')) return;
@@ -526,4 +526,91 @@ window.addEventListener('scroll',updateLauncher,{passive:true});
 window.addEventListener('resize',updateLauncher);
 if ('ResizeObserver' in window) new ResizeObserver(updateLauncher).observe(document.body);
 placeLauncher();
+// A single, silent entrance. Never load video on a data-saving or reduced-motion
+// visit unless the visitor explicitly presses Play.
+function setupPortrait() {
+  const portrait = select('.portrait');
+  const video = select('#intro-film');
+  const toggle = select('#film-toggle');
+  const track = toggle.querySelector('.track');
+  if (!video.canPlayType('video/mp4')) return;
+
+  let inView = false;
+  let wantsPlay = !reduce.matches && !navigator.connection?.saveData;
+  let frame = 0;
+  function progress() {
+    const fraction = video.duration ? video.currentTime / video.duration : 0;
+    track.style.strokeDashoffset = String(100 - fraction * 100);
+    if (!video.paused && !video.ended) frame = requestAnimationFrame(progress);
+  }
+  function state(name, label) {
+    toggle.dataset.state = name;
+    toggle.setAttribute('aria-label', label + ' portrait animation');
+    toggle.title = toggle.getAttribute('aria-label');
+    cancelAnimationFrame(frame);
+    if (name === 'playing') progress();
+    else if (name === 'ended') track.style.strokeDashoffset = '100';
+  }
+  function still() {
+    wantsPlay = false;
+    video.pause();
+    portrait.classList.remove('show-film','starting');
+    track.style.strokeDashoffset = '100';
+    state('play','Play');
+  }
+  function sync() {
+    if (!wantsPlay || !inView || document.hidden) {
+      video.pause();
+      return;
+    }
+    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+    video.muted = true;
+    video.play().catch(err => {
+      if (err.name !== 'AbortError') still();
+    });
+  }
+  video.addEventListener('playing', () => {
+    portrait.classList.remove('starting');
+    portrait.classList.add('show-film');
+    state('playing','Pause');
+  });
+  video.addEventListener('pause', () => {
+    if (!video.ended && portrait.classList.contains('show-film')) state('play','Resume');
+  });
+  video.addEventListener('ended', () => {
+    wantsPlay = false;
+    portrait.classList.remove('show-film');
+    state('ended','Replay');
+  });
+  video.addEventListener('error', () => {
+    still();
+    toggle.hidden = true;
+  });
+  toggle.addEventListener('click', () => {
+    wantsPlay = video.paused || video.ended;
+    if (wantsPlay && video.src && (video.ended || !portrait.classList.contains('show-film'))) {
+      video.currentTime = 0;
+    }
+    inView = true;
+    sync();
+  });
+  toggle.hidden = false;
+  if (wantsPlay) {
+    portrait.classList.add('starting');
+    setTimeout(() => portrait.classList.remove('starting'), 1300);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    }).observe(portrait);
+  } else {
+    inView = true;
+    sync();
+  }
+  document.addEventListener('visibilitychange',sync);
+  reduce.addEventListener('change', () => { if (reduce.matches) still(); });
+}
+
+setupPortrait();
 setupScramble(reduce);
